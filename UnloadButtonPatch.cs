@@ -21,8 +21,10 @@ internal static class UnloadButtonPatch
 
         var button = pin.parent.Find(ButtonName)?.GetComponent<Button>();
         var context = ItemUiContext.Instance;
-        if (inRaid || tab != ItemsPanel.EItemsTab.Gear || !pin.gameObject.activeSelf
-            || !LootSorting.TryGetStash(context, out var player, out var stash) || item != stash)
+        // The game also passes inRaid=true for the post-raid Scav transfer panel.
+        if (tab != ItemsPanel.EItemsTab.Gear || !pin.gameObject.activeSelf
+            || !SortingContext.TryGet(context, out var sorting) || item != sorting.Stash
+            || (inRaid && !sorting.IsScav))
         {
             button?.gameObject.SetActive(false);
             return;
@@ -30,14 +32,16 @@ internal static class UnloadButtonPatch
 
         button ??= Create(pin.parent);
         button.GetComponent<UnloadButtonPosition>().Bind(pin, ____lockModeButton?.transform as RectTransform);
-        button.GetComponent<HoverTooltipArea>().Init(context.Tooltip,
-            ModText.Translate(
+        string tooltip = sorting.IsScav
+            ? ModText.Translate(
+                "Unload Scav loot\nTransfers selected items or all removable Scav gear to your stash.",
+                "Выгрузить лут Дикого\nПереносит в схрон выделенные вещи или всю съёмную экипировку Дикого.")
+            : ModText.Translate(
                 "Unload loot\nWith a PMC selection, unloads the selected items.\nWithout a raid snapshot, unloads all removable gear.",
-                "Выгрузить лут\nС выделением на ЧВК выгружает выбранные предметы.\nБез снимка рейда выгружает всю съёмную экипировку."),
-            rawText: true);
-        string profileId = player.Profile_0.Id;
+                "Выгрузить лут\nС выделением на ЧВК выгружает выбранные предметы.\nБез снимка рейда выгружает всю съёмную экипировку.");
+        button.GetComponent<HoverTooltipArea>().Init(context.Tooltip, tooltip, rawText: true);
         button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(() => LootSorting.Unload(profileId));
+        button.onClick.AddListener(() => LootSorting.Unload(sorting));
         button.gameObject.SetActive(true);
     }
 
