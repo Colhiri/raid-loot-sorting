@@ -11,7 +11,7 @@ using UIFixes;
 
 namespace RaidLootSorting;
 
-[BepInPlugin("com.colhirux.raidlootsorting", "Raid Loot Sorting", "1.2.2")]
+[BepInPlugin("com.colhirux.raidlootsorting", "Raid Loot Sorting", "1.2.3")]
 [BepInProcess("EscapeFromTarkov.exe")]
 [BepInDependency("com.SPT.core")]
 [BepInDependency("com.tyfon.uifixes", "6.0.4")]
@@ -53,18 +53,18 @@ internal static class StashContextMenu
     private static void Postfix(ItemUiContext __instance, ItemContext itemContext, bool __state,
         InventoryController ____inventoryController, ContextInteractions<EItemInfoButton> __result)
     {
-        if (!__state || __result == null || !LootSorting.TryGetStash(__instance, out var player, out var stash)
-            || ____inventoryController != player || !InventoryTree.InStash(itemContext.Item, stash))
+        if (!__state || __result == null || !SortingContext.TryGet(__instance, out var sorting)
+            || ____inventoryController != sorting.Player || !InventoryTree.InStash(itemContext.Item, sorting.Stash))
         {
             return;
         }
 
         var clicked = itemContext.Item;
         var selected = MultiSelect.Enabled && MultiSelect.ItemContexts.Any(context => context.Item == clicked)
-            ? MultiSelect.ItemContexts.Select(context => context.Item).Where(item => InventoryTree.InStash(item, stash))
+            ? MultiSelect.ItemContexts.Select(context => context.Item).Where(item => InventoryTree.InStash(item, sorting.Stash))
                 .Distinct().ToArray()
             : new[] { clicked };
         __result.method_2("RaidLootSorting.Distribute", ModText.Translate("Distribute to containers", "Распределить по контейнерам"),
-            () => LootSorting.Distribute(player, stash, selected));
+            () => LootSorting.Distribute(sorting, selected));
     }
 }

@@ -5,8 +5,6 @@ using System.Threading.Tasks;
 using Diz.LanguageExtensions;
 using EFT.Communications;
 using EFT.InventoryLogic;
-using EFT.UI;
-using HarmonyLib;
 using UIFixes;
 using static RaidLootSorting.InventoryTree;
 using static RaidLootSorting.ModText;
@@ -15,38 +13,15 @@ namespace RaidLootSorting;
 
 internal static class LootSorting
 {
-    private static readonly AccessTools.FieldRef<ItemUiContext, InventoryController> ContextController =
-        AccessTools.FieldRefAccess<ItemUiContext, InventoryController>("_inventoryController");
-
     private static bool busy;
 
     private enum Outcome { Moved, Unavailable, NoSpace, Interrupted }
 
-    internal static bool TryGetStash(ItemUiContext? context, out BackEndInventoryController player, out Stash stash)
-    {
-        if (context != null && context.ContextType == EItemUiContextType.InventoryScreen && !RaidLootPlugin.InRaid()
-            && ContextController(context) is BackEndInventoryController current && current.Inventory?.Stash is { } currentStash)
-        {
-            player = current;
-            stash = currentStash;
-            return true;
-        }
+    internal static void Unload(SortingContext sorting)
+        => _ = Run(() => UnloadEquipment(sorting));
 
-        player = null!;
-        stash = null!;
-        return false;
-    }
-
-    internal static void Unload(string profileId)
-    {
-        if (TryGetStash(ItemUiContext.Instance, out var player, out var stash) && player._clientProfile.Id == profileId)
-        {
-            _ = Run(() => UnloadEquipment(player, stash));
-        }
-    }
-
-    internal static void Distribute(BackEndInventoryController player, Stash stash, Item[] selection)
-        => _ = Run(() => DistributeSelection(player, stash, selection));
+    internal static void Distribute(SortingContext sorting, Item[] selection)
+        => _ = Run(() => DistributeSelection(sorting, selection));
 
     private static async Task Run(Func<Task> action)
     {
@@ -73,14 +48,21 @@ internal static class LootSorting
         }
     }
 
-    private static async Task UnloadEquipment(BackEndInventoryController player, Stash stash)
+    private static async Task UnloadEquipment(SortingContext sorting)
     {
-        var equipment = player.Inventory.Equipment;
+        if (!sorting.IsCurrent())
+        {
+            return;
+        }
+
+        var player = sorting.Player;
+        var stash = sorting.Stash;
+        var equipment = sorting.Equipment;
         var selected = MultiSelect.Enabled
             ? MultiSelect.ItemContexts.Concat(MultiSelect.SecondaryContexts)
                 .Select(context => context.Item).Where(item => item.GetAllParentItems().Contains(equipment)).ToHashSet()
             : new HashSet<Item>();
-        var loadout = selected.Count == 0 ? RaidLoadout.Read(player._clientProfile) : null;
+        var loadout = !sorting.IsScav && selected.Count == 0 ? RaidLoadout.Read(player._clientProfile) : null;
         var loot = Sort(EquipmentLoot(equipment, selected, loadout)).ToArray();
         if (loot.Length == 0)
         {
@@ -100,7 +82,7 @@ internal static class LootSorting
                 continue;
             }
 
-            if (!CanContinue(player, stash))
+            if (!sorting.IsCurrent())
             {
                 Report(moved, loot.Length, Outcome.Interrupted);
                 return;
@@ -133,7 +115,7 @@ internal static class LootSorting
             int endRow = firstRow;
             foreach (var entry in group)
             {
-                if (!CanContinue(player, stash))
+                if (!sorting.IsCurrent())
                 {
                     Report(moved, loot.Length, Outcome.Interrupted);
                     return;
@@ -165,13 +147,15 @@ internal static class LootSorting
         Report(moved, loot.Length, Outcome.Unavailable);
     }
 
-    private static async Task DistributeSelection(BackEndInventoryController player, Stash stash, Item[] selection)
+    private static async Task DistributeSelection(SortingContext sorting, Item[] selection)
     {
-        if (!CanContinue(player, stash))
+        if (!sorting.IsCurrent())
         {
             return;
         }
 
+        var player = sorting.Player;
+        var stash = sorting.Stash;
         var roots = SelectionRoots(selection.Where(item => InStash(item, stash)).ToHashSet()).ToArray();
         var sources = roots.OfType<CompoundItem>().Where(item => IsStorage(item) && !item.IsEmpty).ToHashSet();
         var loot = Sort(roots.SelectMany(item => item is CompoundItem source && sources.Contains(source)
@@ -183,7 +167,7 @@ internal static class LootSorting
         int moved = 0;
         foreach (var entry in loot)
         {
-            if (!CanContinue(player, stash))
+            if (!sorting.IsCurrent())
             {
                 Report(moved, loot.Length, Outcome.Interrupted);
                 return;
@@ -217,10 +201,6 @@ internal static class LootSorting
         => CanTake(entry.Item) && entry.Item.StackObjectsCount > entry.KeepCount
             && !HasProtectedDescendants(entry.Item, loadout)
             && (!entry.EmptyStorageFirst || ((CompoundItem)entry.Item).IsEmpty);
-
-    private static bool CanContinue(BackEndInventoryController player, Stash stash)
-        => TryGetStash(ItemUiContext.Instance, out var currentPlayer, out var currentStash)
-            && currentPlayer == player && currentStash == stash;
 
     private static IEnumerable<CompoundItem> StashContainers(Stash stash)
         => stash.GetAllItems().OfType<CompoundItem>()
@@ -310,8 +290,8 @@ internal static class LootSorting
         else if (outcome == Outcome.NoSpace)
         {
             NotificationManager.DisplayWarningNotification(Translate(
-                $"The stash unload area has no room for the next item. Moved: {moved}. Left on the PMC: {total - moved}.",
-                $"В зоне выгрузки схрона нет места для следующего предмета. Перемещено: {moved}. Осталось на ЧВК: {total - moved}."));
+                $"The stash unload area has no room for the next item. Moved: {moved}. Left on the character: {total - moved}.",
+                $"В зоне выгрузки схрона нет места для следующего предмета. Перемещено: {moved}. Осталось на персонаже: {total - moved}."));
         }
         else if (moved == 0)
         {
