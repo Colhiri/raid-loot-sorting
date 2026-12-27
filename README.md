@@ -8,12 +8,13 @@ This mod was developed using AI under human supervision.
 
 ## Compatibility
 
-| SPT | Mod version | UI Fixes | Source branch |
+| SPT | Mod version | UI Fixes | Source |
 | --- | --- | --- | --- |
-| 4.1.6 | 1.2.3 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) | `main` |
+| 4.1.7 | 1.2.4 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) / [6.0.5](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.5) | `main` |
+| 4.1.6 | 1.2.3 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) | [v1.2.3](https://github.com/Colhiri/raid-loot-sorting/tree/v1.2.3) |
 | 4.0.13 | 1.0.5 | [5.3.9](https://github.com/tyfon7/UIFixes/releases/tag/v5.3.9) | `support/4.0` |
 
-Close the game, install UI Fixes for your SPT version, and extract the matching [release ZIP](https://github.com/Colhiri/raid-loot-sorting/releases) alongside `EscapeFromTarkov.exe`. The plugin is installed at `BepInEx/plugins/RaidLootSorting/RaidLootSorting.dll`.
+Close the game, install UI Fixes for your SPT version, and copy `BepInEx` from the matching [release](https://github.com/Colhiri/raid-loot-sorting/releases) alongside `EscapeFromTarkov.exe`. Keep `BepInEx/config/RaidLootSorting` to preserve your snapshots. The plugin is installed at `BepInEx/plugins/RaidLootSorting/RaidLootSorting.dll`.
 
 ## How to use it
 
@@ -58,8 +59,8 @@ The plugin stores raid snapshots locally and uses the game's existing inventory 
 
 With the game closed, remove `BepInEx/plugins/RaidLootSorting`. To remove saved raid snapshots as well, remove `BepInEx/config/RaidLootSorting`.
 
-Build from the branch for your SPT version using the patched client DLLs from that installation.
+Build from the source for your SPT version using the patched client DLLs from that installation.
 
 ```powershell
-dotnet build RaidLootSorting.csproj -c Release -p:SptRoot="D:/SPT"
+dotnet build RaidLootSorting.csproj -c Release -p:SptRoot="D:/SPT-4.1.7"
 ```

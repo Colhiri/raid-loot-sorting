@@ -8,12 +8,13 @@
 
 ## Совместимость
 
-| SPT | Версия мода | UI Fixes | Ветка исходников |
+| SPT | Версия мода | UI Fixes | Исходники |
 | --- | --- | --- | --- |
-| 4.1.6 | 1.2.3 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) | `main` |
+| 4.1.7 | 1.2.4 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) / [6.0.5](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.5) | `main` |
+| 4.1.6 | 1.2.3 | [6.0.4](https://github.com/tyfon7/UIFixes/releases/tag/v6.0.4) | [v1.2.3](https://github.com/Colhiri/raid-loot-sorting/tree/v1.2.3) |
 | 4.0.13 | 1.0.5 | [5.3.9](https://github.com/tyfon7/UIFixes/releases/tag/v5.3.9) | `support/4.0` |
 
-Закройте игру, установите UI Fixes для своей версии SPT и распакуйте подходящий [архив релиза](https://github.com/Colhiri/raid-loot-sorting/releases) рядом с `EscapeFromTarkov.exe`. DLL мода будет лежать в `BepInEx/plugins/RaidLootSorting/RaidLootSorting.dll`.
+Закройте игру, установите UI Fixes для своей версии SPT и скопируйте папку `BepInEx` из [релиза](https://github.com/Colhiri/raid-loot-sorting/releases) в папку с `EscapeFromTarkov.exe`. При обновлении сохраните снимки в `BepInEx/config/RaidLootSorting`. DLL мода будет лежать в `BepInEx/plugins/RaidLootSorting/RaidLootSorting.dll`.
 
 ## Как пользоваться модом
 
@@ -58,8 +59,8 @@
 
 Закройте игру и удалите папку `BepInEx/plugins/RaidLootSorting`. Чтобы удалить снимки экипировки, удалите также `BepInEx/config/RaidLootSorting`.
 
-Для сборки используйте ветку своей версии SPT и клиентские DLL из установки после патча.
+Для сборки используйте исходники для своей версии SPT и клиентские DLL из установки после патча.
 
 ```powershell
-dotnet build RaidLootSorting.csproj -c Release -p:SptRoot="D:/SPT"
+dotnet build RaidLootSorting.csproj -c Release -p:SptRoot="D:/SPT-4.1.7"
 ```

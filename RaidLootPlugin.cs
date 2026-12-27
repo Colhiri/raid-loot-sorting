@@ -11,7 +11,7 @@ using UIFixes;
 
 namespace RaidLootSorting;
 
-[BepInPlugin("com.colhirux.raidlootsorting", "Raid Loot Sorting", "1.2.3")]
+[BepInPlugin("com.colhirux.raidlootsorting", "Raid Loot Sorting", "1.2.4")]
 [BepInProcess("EscapeFromTarkov.exe")]
 [BepInDependency("com.SPT.core")]
 [BepInDependency("com.tyfon.uifixes", "6.0.4")]
